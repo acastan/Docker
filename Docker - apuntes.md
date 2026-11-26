@@ -615,7 +615,7 @@ Ejemplos de Dockerfile:
         $ sudo images
         $ sudo docker run -it starwars:2.0
 
-    ¿Cuánto pesa la imagen? ¿Por qué hay esta diferencia de peso con la imagen anterior?
+    ¿Cuánto pesa la imagen? ¿Por qué hay una gran diferencia de peso con la imagen anterior?
 
  3. Este ejemplo a partir de una Debian, instala `cowsay`, y dice algo en ASCII Art:
 
@@ -699,9 +699,9 @@ Ejemplos de Dockerfile:
 CUENTA EN DOCKER HUB
 --------------------
 
-Puedes crear una cuanta gratuita en <https://hub.docker.com/>
+Puedes crear una cuanta gratuita en <https://hub.docker.com/> . De hecho, seguramente ya se creó si instalaste Docker Desktop en tu equipo.
 
-Una vez con cuenta puedes crear repositorios, permitiendo el uso de tus imágenes a todo el mundo ("públicos") o sólo para ti ("privados"). Un repositorio es donde metes las diferentes versiones de una imagen. Tu imagen en Docker Hub recibirá el nombre:
+Una vez con cuenta puedes crear repositorios, permitiendo el uso de tus imágenes a todo el mundo ("públicos") o sólo para ti ("privados"). Un repositorio es donde subes las diferentes versiones de una imagen. Tu imagen en Docker Hub recibirá el nombre:
 
     nombre_usuario/nombre_repositorio:etiqueta
 
