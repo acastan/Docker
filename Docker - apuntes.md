@@ -168,15 +168,6 @@ Para poder lanzar comandos de Docker sin ser superusuario, necesitas añadir tu 
     $ sudo usermod -aG docker $USER
     $ newgrp docker
 
-Para administrar contenedores gráficamente des de un navegador puedes instalar Portainer, que es un contenedor con una aplicación web que se accede navegando por https://localhost:9443 :
-
-    $ sudo docker volume create portainer_data
-    $ sudo docker run -d -p 8000:8000 -p 9443:9443 --name portainer --restart=always \
-             -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data \
-             portainer/portainer-ce:latest
-
-    $ sudo docker ps
-
 Para una instalación "rootless" de Docker, consulta <https://docs.docker.com/engine/security/rootless/>.
 
 
@@ -209,6 +200,8 @@ Antes de comenzar con comandos, veamos por qué estados puede pasar un contenedo
    En modo desacoplado (argumento `--detach` o `-d`), una vez lanzado el contenedor, volvemos a la línea de comandos del anfitrión. Por lo tanto el terminal queda asociado al teclado y cónsola del anfitrión. Para acceder a la cónsola del contenedor y leer sus mensajes deberemos ejecutar el comando `docker attach`, que veremos más adelante.
 
    En modo interactivo (argumentos `--interactive --tty` o `-it`), una vez lanzado el contenedor, su teclado y cónsola quedan asociados al terminal, y por lo tanto no volvemos a la línea de comandos del anfitrión, sino que el terminal muestra los mensajes de pantalla del contenedor. Para volver a la cónsola del anfitrión deberemos pulsar la combinación de teclas `CTRL-P CTRL-Q`.
+
+   Si el contenedor tiene un servicio escuchando por un puerto, la manera más fácil de acceder con un cliente es asociar dicho puerto a un puerto del anfitrión (argumento `-p`). Recuerda que el mapeo de puertos puede fallar si: (a) el puerto del anfitrión ya estaba utilizado por un programa; o (b) es un puerto por debajo de 1024 y tú no tienes permisos de administrador.
 
  * [Listar](https://docs.docker.com/engine/reference/commandline/ps/) contenedores:
 
@@ -349,15 +342,15 @@ Por último, en caso que por seguridad queramos que todo el sistema de ficheros 
 
 Ejemplos:
 
- 1. En este ejemplo lanzamos la ejecución de un contenedor creado a partir de una imagen oficial de PHP con Apache, que tenga su carpeta /var/www/html mapeada a la carpeta /dades/dades/IAW del anfitrión, donde guardas tus ejercicios de HTML y PHP.
+ 1. En este ejemplo lanzamos la ejecución de un contenedor creado a partir de una imagen oficial de PHP con Apache, que tenga su carpeta /var/www/html mapeada a la carpeta ~/miWeb/ del anfitrión, donde guardas tus ejercicios de HTML y PHP.
 
     Solución en formato largo:
 
-        $ sudo docker run -d -p 8000:80 --name php --mount type=bind,source=/dades/dades/IAW/,target=/var/www/html/ php:8.3-apache
+        $ sudo docker run -d -p 8000:80 --name php --mount type=bind,source=~/miWeb/,target=/var/www/html/ php:8.3-apache
 
     Solución en formato breve:
 
-        $ sudo docker run -d -p 8000:80 --name php -v /dades/dades/IAW/:/var/www/html/:ro php:8.3-apache
+        $ sudo docker run -d -p 8000:80 --name php -v ~/miWeb/:/var/www/html/:ro php:8.3-apache
 
     La opción `ro` significa que la carpeta /miweb se monta en modo lectura y no puede ser modificada por el contenedor.
 
@@ -596,20 +589,35 @@ Para aprender a construir imágenes, te recomiendo revisar tu fichero Dockerfile
 
 Ejemplos de Dockerfile:
 
- 1. Este ejemplo a partir de una Ubuntu 24.04, instala telnet, y reproduce vía telnet la Guerra de las Galaxias en ASCII Art:
+ 1. Este ejemplo a partir de una Ubuntu 24.04, instala `telnet`, y reproduce vía telnet la Guerra de las Galaxias en ASCII Art:
 
         FROM ubuntu:24.04
-        LABEL maintainer="ana@cardo.org"
         RUN apt update && apt -y install telnet
-        ENTRYPOINT ["/usr/bin/telnet", "starwarstel.net"]
+        ENTRYPOINT ["/usr/bin/telnet", "towel.blinkenlights.nl"]
 
     Y ahora ejecuta:
 
-        $ sudo docker build -t starwars .
+        $ sudo docker build -t starwars:1.0 .
         $ sudo images
-        $ sudo docker run -it starwars
+        $ sudo docker run -it starwars:1.0
 
- 2. Este ejemplo a partir de una Debian, instala cowsay, y di algo en ASCII Art:
+    ¿Cuánto pesa la imagen? Por lo tanto, ¿Cuánto pesará el contenedor?
+
+ 2. Este ejemplo a partir de una Alpine, instala `telnet` y reproduce vía telnet la Guerra de las Galaxias en ASCII Art:
+
+        FROM alpine:latest
+        RUN apk --no-cache --update add busybox-extras
+        ENTRYPOINT ["/usr/bin/telnet", "towel.blinkenlights.nl"]
+
+    Y ahora ejecuta:
+
+        $ sudo docker build -t starwars:2.0 .
+        $ sudo images
+        $ sudo docker run -it starwars:2.0
+
+    ¿Cuánto pesa la imagen? ¿Por qué hay esta diferencia de peso con la imagen anterior?
+
+ 3. Este ejemplo a partir de una Debian, instala `cowsay`, y dice algo en ASCII Art:
 
         FROM debian:latest
         LABEL maintainer="bob@esponja.edu"
@@ -619,14 +627,22 @@ Ejemplos de Dockerfile:
 
     Y ahora ejecuta:
 
-        $ sudo docker build -t bob/cowsay:1.0 .
+        $ sudo docker build -t cowsay:1.0 .
         $ sudo docker images
-        $ sudo docker run -it bob/cowsay:1.0
-        $ sudo docker run -it bob/cowsay:1.0 -p "¡Qué horror!"
+        $ sudo docker run -it cowsay:1.0
+        $ sudo docker run -it cowsay:1.0 -p "¡Qué horror!"
 
     Puedes probar otros ojos con -b , -d , -g , -p , -s , -t , -w , -y.
 
- 3. En este ejemplo crea una imagen con Apache (-y también un fichero index.html de prueba-):
+    ¿Cómo subimos dicha imagen a tu cuenta Docker Hub?
+
+        $ sudo docker login -u <tu_usuario_Docker>
+        $ sudo tag cowsay:1.0 <tu_usuario_Docker>/cowsay:1.0
+        $ sudo docker push <tu_usuario_Docker>/cowsay:1.0
+
+    Accede con un navegador a tu cuenta en Docker Hub para comprobar que la nueva imagen se ha subido.
+
+ 4. En este ejemplo crea una imagen con Apache (-y también un fichero index.html de prueba-):
 
         FROM debian
         LABEL maintainer="tu_direccion@de_correo"
@@ -652,7 +668,7 @@ Ejemplos de Dockerfile:
 
     Accede con un navegador a tu cuenta en Docker Hub para comprobar que la nueva imagen se ha subido.
 
- 4. En este ejemplo aprovecha nuestra imagen anterior para crear una imagen con PHP (-y de paso un fichero index.php de prueba-):
+ 5. En este ejemplo aprovecha nuestra imagen anterior para crear una imagen con PHP (-y de paso un fichero index.php de prueba-):
 
         FROM <tu_usuario_Docker>/miweb:1.0
         LABEL maintainer="tu_direccion@de_correo"
@@ -735,7 +751,7 @@ En tercer lugar, te propongo un ejercicio. Vas a crear un grupo de contenedores 
     Si en la carpeta /var/www/html/ existía por defecto un fichero index.html , bórralo con un `RUN rm`.
 
     Descarga y descomprime la web (por ejemplo, Wordpress o MediaWiki o Joomla o Moodle) en el anfitrión, e indica en el Dockerfile con el comando `COPY` o `ÀDD` que se copie dentro de la imagen en la carpeta /var/www/html/ .
-    
+
     Después, con el comando `RUN chown` haz que el usuario y grupo www-data:www-data sea el propietario de la carpeta /var/www/html/ y de sus subcarpetas.
 
     Si has partido de las imàgenes anteriores, no harà falta que en Dockerfile añadas el `EXPOSE` ni el `ENTRYPOINT`, que la nueva imagen heredará. Pero si hubieras creado una imagen des de cero instalando el servidor web y PHP entonces si hubiera sido necesario.
@@ -847,7 +863,6 @@ Ejemplos de docker-compose.yml:
 
     Compara los parámetros del fichero `docker-compose.yml` con los que utilizaste un ejemplo anterior en que levantabas Wordpress con `docker run`.
 
-
  2. En este ejemplo veremos que docker compose también puede levantar contenedores a partir de imágenes a construir mediante su `Dockerfile`. Escribe el siguiente fichero `index.php`:
 
         <html><body><p><?php echo "Mi IP es ".$_SERVER["SERVER_ADDR"]." y mi ID es ".gethostname(); ?></p></body></html>
@@ -943,6 +958,7 @@ Algunos apuntes interesantes:
 
 Actualmente Docker Swarm se encuentra en desuso, y el estándar de facto para orquestación de contenedores es Kubernetes.
 
+
 ---
 
 
@@ -1032,7 +1048,7 @@ A continuación voy a instalar Kubernetes en local en Debian 12. Existen muchas 
         $ minikube dashboard &
 
  4. En un cliente, que en mi caso va a ser la misma máquina virtual, necesitaría instalar el comando `kubectl`, que permite lanzar órdenes contra clústeres Kubernetes. En realidad, ya se ha instalado con Minikube sin que nos demos cuenta y podemos utilizarlo creando un alias `alias kubectl="minikube kubectl --"` . Sin embargo, también puedo instalar una versión antigua (-no recomendable-) des de los repositorios:
- 
+
         $ sudo apt update
         $ sudo apt install kubernetes-client
   
