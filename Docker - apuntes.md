@@ -699,7 +699,7 @@ Ejemplos de Dockerfile:
 CUENTA EN DOCKER HUB
 --------------------
 
-Puedes crear una cuanta gratuita en <https://hub.docker.com/> . De hecho, seguramente ya se creó si instalaste Docker Desktop en tu equipo.
+Puedes crear una cuanta gratuita en <https://hub.docker.com/> .  De hecho, seguramente ya se creó si instalaste Docker Desktop en tu equipo.
 
 Una vez con cuenta puedes crear repositorios, permitiendo el uso de tus imágenes a todo el mundo ("públicos") o sólo para ti ("privados"). Un repositorio es donde subes las diferentes versiones de una imagen. Tu imagen en Docker Hub recibirá el nombre:
 
@@ -750,7 +750,7 @@ En tercer lugar, te propongo un ejercicio. Vas a crear un grupo de contenedores 
 
     Si en la carpeta /var/www/html/ existía por defecto un fichero index.html , bórralo con un `RUN rm`.
 
-    Descarga y descomprime la web (por ejemplo, Wordpress o MediaWiki o Joomla o Moodle) en el anfitrión, e indica en el Dockerfile con el comando `COPY` o `ÀDD` que se copie dentro de la imagen en la carpeta /var/www/html/ .
+    Descarga y descomprime la web (por ejemplo, Wordpress o MediaWiki o Joomla o Moodle) en el anfitrión, e indica en el Dockerfile con el comando `COPY` o `ADD` que se copie dentro de la imagen en la carpeta /var/www/html/ .
 
     Después, con el comando `RUN chown` haz que el usuario y grupo www-data:www-data sea el propietario de la carpeta /var/www/html/ y de sus subcarpetas.
 
@@ -777,13 +777,13 @@ En tercer lugar, te propongo un ejercicio. Vas a crear un grupo de contenedores 
 ORQUESTACION DE CONTENEDORES DOCKER
 -----------------------------------
 
-Docker pone en marcha aplicaciones o software en contenedores en varios entornos. Docker se basa en estándares abiertos y funciona en la mayoría de los entornos operativos más comunes, incluidos Linux, Microsoft Windows y otras infraestructuras locales o basadas en la nube.
+Docker pone en marcha aplicaciones en contenedores en los sistemas operativos más comunes (Linux, Microsoft Windows y MacOS) y también en infraestructuras basadas en la nube.
 
-Sin embargo, las aplicaciones en contenedores pueden ser complicadas. Durante la producción, muchas pueden requerir docenas o cientos de contenedores independientes. Es en este punto donde los entornos en tiempo de ejecución de contenedores, como Docker, se benefician del uso de otras herramientas para orquestar o gestionar todos los contenedores en funcionamiento.
+Sin embargo, las aplicaciones en contenedores pueden ser complejas, requiriendo a veces docenas de contenedores independientes. Es en este punto donde los entornos de contenedores como Docker se benefician del uso de otras herramientas que automatizan y facilitan la gestión de todos los contenedores en funcionamiento.
 
-¿Cómo escalar? ¿Cómo evitar conflictos de puertos? ¿Cómo actualizamos los contenedores? ¿Qué pasa si un contenedor tiene problemas? ¿Qué pasa si un anfitrión tiene problemas?
+¿Cómo escalar? ¿Cómo evitar conflictos de puertos? ¿Cómo actualizar los contenedores? ¿Qué pasa si un contenedor tiene problemas? ¿Qué pasa si un anfitrión tiene problemas?
 
-Las herramientas que realizan orquestación de contenedores dirigen el comportamiento de los contenedores pudiendo automatizar el despliegue, la gestión y el escalado de las aplicaciones basadas en contenedores. Estas herramientas son necesarias en entornos en los que tenemos que manejar un sistema con muchos contenedores, que dan distintos servicios (base de datos, servidor web, métricas, la propia aplicación, ...) y desplegados sobre distintos servidores. Estos contenedores atienden una demanda determinada que tiene que ser satisfecha por unos recursos los cuales se tienen que escalar, actualizar, etc. sin repercutir en el usuario de la aplicación. Por tanto hay que controlar y dirigir la creación de contenedores, verificar su correcta ejecución, gestionar los errores,...
+Las herramientas que realizan orquestación de contenedores dirigen el comportamiento de los contenedores pudiendo automatizar el despliegue, la gestión y el escalado de las aplicaciones basadas en contenedores. Estas herramientas son necesarias en entornos en los que tenemos que manejar un sistema con muchos contenedores, que dan distintos servicios (base de datos, servidor web, métricas, la propia aplicación, ...) y desplegados sobre distintos ordenadores. Estos contenedores atienden una demanda determinada que tiene que ser satisfecha por unos recursos los cuales se tienen que escalar, actualizar, etc. sin repercutir en el usuario de la aplicación. Por tanto hay que controlar y dirigir la creación de contenedores, verificar su correcta ejecución, gestionar los errores, etc.
 
 Ejemplos de orquestadores de contenedores son [Docker Compose](https://docs.docker.com/compose/), [Docker Swarm](https://docs.docker.com/engine/swarm/) y [Kubernetes](https://es.wikipedia.org/wiki/Kubernetes).
 
