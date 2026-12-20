@@ -1,0 +1,15 @@
+services:
+
+  web:
+    image: nginxdemos/hello
+    ports:
+      - 80
+
+  balanceador:
+    image: dockercloud/haproxy
+    ports:
+      - 8888:80
+    links:
+      - web
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

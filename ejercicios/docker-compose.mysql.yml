@@ -1,0 +1,43 @@
+services:
+
+  mysql:
+    image: mysql
+    container_name: bbdd
+    restart: always
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=passderoot
+      - MYSQL_DATABASE=datos
+      - MYSQL_USER=usuario
+      - MYSQL_PASSWORD=passdeusuario
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - red1
+
+  adminer:
+    image: adminer:latest
+    container_name: bbdd_ui
+    depends_on:
+      - mysql
+    ports:
+      - "8080:8080"
+    networks:
+      - red1
+
+volumes:
+  mysql_data:
+
+networks:
+  red1:
+
+
+
+# Si en el anfitrión creamos los ficheros 01-create.sql y 02-insert.sql 
+# y en la sección "volumes" de "mysql" añadimos las siguientes comparticiones,
+# la PRIMERA VEZ que levantemos el contenedor se ejecuta el SQL de los ficheros.
+#
+#   - ./01-create.sql:/docker-entrypoint-initdb.d/01-create.sql
+#   - ./02-insert.sql:/docker-entrypoint-initdb.d/02-insert.sql
+

@@ -1,0 +1,16 @@
+services:
+
+  web:
+    image: nginxdemos/hello
+    labels:
+      - "traefik.http.routers.web.rule=Host(`web.localhost`)"
+
+  balanceador:
+    image: traefik
+    command: --api.insecure=true --providers.docker
+    ports:
+      - 80:80
+      - 8080:8080
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+

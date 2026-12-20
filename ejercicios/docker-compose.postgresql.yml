@@ -1,0 +1,38 @@
+services:
+
+  postgresql:
+    image: postgres
+    container_name: bbdd
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=usuario
+      - POSTGRES_PASSWORD=passdeusuario
+      - POSTGRESS_DB=datos
+    volumes:
+      - postgresql_data:/var/lib/postgresql
+    networks:
+      - red3
+
+  pgadmin:
+    image: dpage/pgadmin4
+    depends_on:
+      - postgresql
+    ports:
+      - "8000:80"
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=usuario@dominio.com
+      - PGADMIN_DEFAULT_PASSWORD=otropassdeusuario
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - red3
+
+volumes:
+  postgresql_data:
+  pgadmin_data:
+
+networks:
+  red3:
+

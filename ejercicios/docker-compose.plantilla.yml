@@ -1,0 +1,30 @@
+services:
+
+  nombre_servicio_1:
+    image: nombre_imagen
+    container_name: nombre_contenedor 
+    restart: always
+    depends_on:
+      - otro_servicio_del_fichero
+      - ...
+    ports:
+      - "puerto_anfitrión:puerto_contenedor"
+      - ...
+    environment:
+      - VAR1=valor1
+      - ...
+    volumes:
+      - nombre_volumen_o_carpeta_anfitrión:ruta_carpeta_contenedor
+      - ...
+    networks:
+      - nombre_red
+      - ...
+
+  nombre_servicio_2: 
+    ...
+
+volumes:
+  nombre_volumen:
+
+networks:
+  nombre_red:
