@@ -41,19 +41,19 @@ TABLA DE CONTENIDO
 CONTENEDORES
 ------------
 
-La virtualización basada en contenedores es un método de virtualización en el que sobre el núcleo del sistema operativo se ejecutan mecanismos de aislamiento que permiten que existan múltiples instancias aisladas de espacios de usuario, en lugar de solo uno. Dichas instancias, llamadas contenedores o jaulas, pueden verse como un servidor real desde el punto de vista de sus usuarios. Las actividades de un contenedor no tienen impacto sobre otros contenedores.
+La virtualización basada en contenedores es un método de virtualización en el que sobre el núcleo del sistema operativo se ejecutan mecanismos de aislamiento que permiten que existan múltiples instancias aisladas de espacios de usuario, en lugar de solo una. Dichas instancias, llamadas contenedores o jaulas, pueden verse como un servidor real desde el punto de vista de sus usuarios. Las actividades de un contenedor no tienen impacto sobre otros contenedores.
 
 Al software que permite el alojamiento de distintos contenedores se le llama motor de contenedores.
 
 Veámoslo con una imagen, que vale más que mil palabras:
 
-![Virtualización](https://drek4537l1klr.cloudfront.net/denniss/HighResolutionFigures/figure_1-1.png)
+![Virtualización](recursos/Virtualizacion.png)
 
 Fíjate que aunque la virtualización con contenedores consume más recursos que ejecutar las aplicaciones y servicios directamente sin contenedores, consume muchos menos recursos que ejecutar dichas aplicaciones y servicios en máquinas virtuales.
 
-Usos de virtualización, sea de contenedores o de otro tipo:
+Usos de la virtualización, sea de contenedores o de otro tipo:
 
- * Distribución de aplicaciones ("I don't care if it works on your machine! We are not shipping your machine!"): para asegurarte que tu aplicación siempre se ejecutará en la máquina dónde se instale, dónde puede haber otra versión del sistema operativo o de librerías necesarias, en lugar de distribuir tu aplicación distribuyes una máquina virtual donde tu aplicación está instalada y funciona.
+ * Distribución de aplicaciones ("I don't care if it works on your machine! We are not shipping your machine!"): para asegurarte que tu aplicación siempre se ejecutará correctamente en la máquina dónde se instale, dónde puede haber otra versión del sistema operativo o de las librerías necesarias, en lugar de distribuir tu aplicación distribuyes una máquina virtual donde tu aplicación ya está instalada y funciona.
 
  * En lugar de tener servicios ejecutándose en diferentes máquinas hardware, los puedes agrupar virtualizados en una única máquina hardware, aislados unos de otros. Cuando tenemos un número elevado de peticiones y sobrecarga, podemos escalar horizontalmente mediante software de "orquestación" levantando más instancias de servidores virtualizados.
 
@@ -61,7 +61,7 @@ Ventajas de usar contenedores:
 
  * Un contenedor arranca muchísimo más rápido que una máquina virtual, ya que el núcleo del sistema operativo ("kernel") ya está en marcha.
 
- * Consume menos recursos: no necesitamos memoria RAM para el núcleo, no necesitamos CPU para el hipervisor, no necesitamos optimizaciones en la CPU para poder virtualizar.
+ * Consume menos recursos: no necesitamos memoria RAM para el núcleo del sistema operativo, no necesitamos CPU para que el hipervisor simule un ordenador, y no necesitamos optimizaciones en la CPU para poder virtualizar.
 
 Desventajas:
 
@@ -77,7 +77,7 @@ Las tecnologías de virtualización de contenedores se dividen en:
 
  * Contenedores de aplicaciones: Ofrecen un sistema para empaquetar aplicaciones y todas sus dependencias y, por tanto, son muy útiles para el desarrollo y distribución de aplicaciones. Por ejemplo, en integración continua es habitual desarrollar con contenedores para eliminar las diferencias de entorno entre producción y desarrollo y facilitar la migración del entorno. Este tipo de contenedores son muy usados en la computación en la nube para distribuir las aplicaciones. Un ejemplo de estos sistemas es [Docker](https://es.wikipedia.org/wiki/Docker_(software)).
 
-![LXC_vs_Docker](https://archives.flockport.com/wp-content/uploads/2014/08/lxc-vs-docker5.png)
+![LXC_vs_Docker](recursos/LXC_vs_Docker.png)
 
 Aunque este resumen va a estar dedicado a Docker, es interesante que hagas pruebas con la distribución [Proxmox](https://www.proxmox.com/en/proxmox-ve) que está orientada a gestionar contenedores LXC y máquinas virtuales KVM.
 
@@ -88,23 +88,23 @@ Aunque este resumen va a estar dedicado a Docker, es interesante que hagas prueb
 DOCKER
 ------
 
-Docker utiliza una arquitectura cliente-servidor. Los diferentes clientes Docker se comunican con el servidor Docker, llamado "Docker Engine", el cual hace todo el trabajo de construir, ejecutar y distribuir los contenedores Docker. El cliente y servidor Docker pueden estar funcionando en el mismo equipo, pero también un cliente Docker de un equipo se puede conectar a un servidor Docker remoto en otro equipo. Los clientes se comunican con el servidor a través de una API REST, sobre sockets Unix o tarjeta de red.
+Docker utiliza una arquitectura cliente-servidor. Los diferentes clientes Docker se comunican con el servidor Docker, llamado "Docker Engine", el cual hace todo el trabajo de construir, ejecutar y distribuir los contenedores Docker. El cliente y servidor Docker pueden estar funcionando en el mismo equipo, pero también un cliente Docker de un equipo se puede conectar a un servidor Docker remoto en otro equipo. Los clientes Docker se comunican con el servidor Docker a través de una API REST, sobre sockets Unix o tarjeta de red.
 
 Tenemos varios clientes diferentes. Está el cliente típico de línea de comandos, con el que trabajaremos en este curso, pero también hay clientes gráficos como [Portainer](https://www.portainer.io/) y [Docker Desktop](https://www.docker.com/products/docker-desktop/). Otro cliente Docker es Docker Compose, que a través de un fichero de configuración YAML permite lanzar fácilmente aplicaciones que consisten en un conjunto complejo de contenedores.
 
-![Docker](https://docs.docker.com/get-started/images/docker-architecture.webp)
+![Docker](recursos/Docker.png)
 
 Definiciones:
 
  * El *servidor Docker* (`dockerd`) escucha las peticiones con el formato de la API Docker y gestiona objetos Docker, como imágenes, contenedores, redes, y volúmenes. Un servidor puede comunicarse con otros servidores para gestionar los servicios Docker.
 
- * El *cliente Docker* (`docker`) es la principal manera en la que la mayoría de usuarios/as interactúan con Docker. Cuando el usuario/a utiliza comandos como `docker run`, el cliente envía dichos comandos en formato de la API de Docker al proceso `dockerd` para que los ejecute. El cliente se puede comunicar con mas de un servidor.
+ * El *cliente Docker* (`docker`) es la principal manera en la que la mayoría de usuarios/as interactúan con Docker. Cuando el usuario/a utiliza comandos como `docker run`, el cliente envía dichos comandos en formato de la API de Docker al proceso `dockerd` para que los ejecute. El cliente se puede comunicar con más de un servidor.
 
  * Una *imagen Docker* es una plantilla de sólo lectura con las instrucciones para crear un contenedor Docker. Podríamos considerar la imagen como la descripción de la "máquina virtual", mientras que el contenedor es la "máquina virtual" que se ejecuta consumiendo CPU y memoria. A partir de una imagen pueden crearse múltiples contenedores.
 
    Las imágenes, además de tener su sistema de ficheros predefinido, tienen una serie de parámetros (comandos, de variables de entorno, etc.) con valores por defecto y que se pueden personalizar en el momento de crear el contenedor.
 
-   A menudo una imagen está basada en otra imagen sobre la que añade cambios adicionales para personalizarla. Por ejemplo, puedes diseñar una imagen basada en otra imagen previa de Ubuntu, pero que además instala el servidor web Apache y tu aplicación web, así como los detalles de configuración necesarios para que tu aplicación web se pueda ejecutar.
+   A menudo una imagen está basada en otra imagen sobre la que añade cambios adicionales para personalizarla. Por ejemplo, puedes diseñar una imagen basada en otra imagen previa de Ubuntu, pero que además instala el servidor web Apache y tu aplicación web con los detalles de configuración necesarios para que dicha aplicación web se pueda ejecutar.
 
    Puedes crear tus propias imágenes o puedes utilizar las imágenes creadas por otras personas que las han publicado en un "registro". Para crear tu propia imagen debes escribir un documento "Dockerfile" que con una sintaxis sencilla describe los pasos necesarios para crear la imagen y ejecutar contenedores a partir de ella. Cada instrucción en el Dockerfile crea una nueva capa en la imagen. Cuando haces cambios en el Dockerfile y reconstruyes la imagen, sólo se reconstruirán las capas que han cambiado. Esto es en parte lo que consigue que las imágenes Docker sean tan ligeras, pequeñas y rápidas, comparadas con otras tecnologías de virtualización.
 
@@ -124,7 +124,7 @@ Definiciones:
 
    En este ejemplo, tres contenedores que provienen de dos imágenes enlazan los puertos que quieren exponer con puertos del anfitrión. Por otro lado, dichos contenedores también enlazan algunos de sus directorios a directorios del anfitrión.
 
-   ![Publicar puertos](https://bytes.cat/_media/docker6.png)
+   ![Publicar puertos y carpetas](recursos/Mapear_Puertos_Carpetas.png)
 
  * Los *registros Docker* almacenan imágenes Docker. Docker Hub es un registro público que todo el mundo puede usar, y Docker está configurado por defecto para buscar las imágenes en Docker Hub cuando no las encuentra en el equipo. Pero tu puedes tener un registro privado propio. Cuando utilizas los comandos `docker pull` o `docker run`, las imágenes requeridas se traen des del registro que tengas configurado, y cuando utilizas el comando `docker push`, la imagen especificada se sube al registro que tengas configurado.
 
@@ -134,7 +134,7 @@ Docker se puede integrar con diferentes herramientas de infraestructura, como Am
 
 No necesitas saber lo siguiente para utilizar Docker, pero si eres una persona a la que le gusta entender a fondo las cosas, la imagen a continuación te puede ayudar a profundizar:
 
-![Arquitectura](https://labs.iximiuz.com/content/files/tutorials/docker-run-vs-attach-vs-exec/__static__/docker-architecture.png)
+![Arquitectura](recursos/Arquitectura.png)
 
 
 ---
@@ -181,7 +181,7 @@ Los comandos que ahora resumo se pueden ejecutar también como subcomandos del c
 
 Antes de comenzar con comandos, veamos por qué estados puede pasar un contenedor:
 
-![Estados](https://miro.medium.com/max/700/0*3_uIz_YMiyZxMwKn)
+![Estados](recursos/Estados.webp)
 
  * [Crear un nuevo contenedor y ejecutarlo](https://docs.docker.com/engine/reference/commandline/run/):
 
@@ -262,7 +262,7 @@ Antes de comenzar con comandos, veamos por qué estados puede pasar un contenedo
 
  * [Borrar](https://docs.docker.com/engine/reference/commandline/rm/) el contenedor:
 
-       docker rm mi_Ubuntu
+       docker rm -f mi_Ubuntu
        docker rm $(docker ps -a -q)
        docker container prune -f
 
@@ -320,7 +320,7 @@ Además, los contenedores se pueden ejecutar en modo de sólo lectura con el atr
 
 Para compartir datos entre contenedores o entre el anfitrión y los contenedores, podemos [mapear directorios del anfitrión al contenedor](https://docs.docker.com/storage/bind-mounts/) o utilizar [volúmenes](https://docs.docker.com/storage/volumes/).
 
-![Persistencia](https://bytes.cat/_media/docker-volumes.png)
+![Persistencia](recursos/Persistencia.png)
 
 Los directorios se pueden enlazar en modo de lectura-escritura, pero también en modo de sólo lectura, si queremos asegurarnos que los contenedores no puedan realizar cambios en los datos.
 
@@ -354,18 +354,23 @@ Ejemplos:
 
     La opción `ro` significa que la carpeta /miweb se monta en modo lectura y no puede ser modificada por el contenedor.
 
- 2. En este ejemplo lanzamos Wordpress, utilizando un contenedor con un servidor web y otro contenedor con un servidor de bases de datos. El contenedor con el servidor de base de datos tiene sus ficheros en el volumen wpBBDD, para que no se pierda la base de datos si eliminamos el contenedor. El contenedor con el servidor web es de sólo lectura, pero para que Apache funcione mantiene el directorio /tmp de escritura, y también mantiene en escritura el directorio /run/apache2/ montado en el volumen por defecto del anfitrión:
+ 2. En este ejemplo lanzamos Wordpress, utilizando un contenedor con un servidor web y otro contenedor con un servidor de bases de datos. El contenedor con el servidor de base de datos tiene sus ficheros en el volumen wpBBDD, para que no se pierda la base de datos si eliminamos el contenedor. El contenedor con el servidor web es de sólo lectura, pero para que Apache funcione mantiene los directorios /tmp y /run/apache2/ en escritura:
 
         $ sudo docker volume create wpBBDD
 
-        $ sudo docker run -d --name miBBDD -v wpBBDD:/var/lib/mysql \
-           -e MYSQL_ROOT_PASSWORD=admin -e MYSQL_DATABASE=wordpress \
-           -e MYSQL_USER=wp_user -e MYSQL_PASSWORD=wp_pass mysql
+        $ sudo docker run -d --name miBBDD 
+           -v wpBBDD:/var/lib/mysql \
+           -e MYSQL_ROOT_PASSWORD=admin \
+           -e MYSQL_DATABASE=wordpress \
+           -e MYSQL_USER=wp_user \
+           -e MYSQL_PASSWORD=wp_pass   mysql
 
-        $ sudo docker run -d --name miWEB -p 8000:80 \
-           --read-only -v /run/apache2/ --tmpfs /tmp \
-           --link miBBDD:mysql -e WORDPRESS_DB_NAME=wordpress \
-           -e WORDPRESS_DB_USER=wp_user -e WORDPRESS_DB_PASSWORD=wp_pass wordpress
+        $ sudo docker run -d --name miWEB -p 8000:80 --read-only \
+           --tmpfs /run/apache2/ --tmpfs /tmp \
+           --link miBBDD:mysql \
+           -e WORDPRESS_DB_NAME=wordpress \
+           -e WORDPRESS_DB_USER=wp_user \
+           -e WORDPRESS_DB_PASSWORD=wp_pass   wordpress
 
 
 ---
@@ -378,7 +383,7 @@ Los contenedores pueden estar asociados a una red propia. Los contenedores sobre
 
 Los contenedores en una red propia no necesitan conocer sus IPs ya que se ven a través de su nombre, porque que Docker los incorpora a un servicio de DNS propio, y reenvía al DNS del anfitrión lo que no pertenezca a la rd propia.
 
-Un contenedor puede estar asociado a más de una red. Además, durante la vida del contenedor, lo podemos conectar y desconectar sobre la marcha de nuevas redes definidas por nosotros. Pero para desconectarlo de la red por defecto y darle una red nuestra, tenemos que pararlo momentáneamente.
+Un contenedor puede estar asociado a más de una red. Además, durante la vida del contenedor, lo podemos conectar y desconectar sobre la marcha de nuevas redes definidas por nosotros.
 
  * Para crear una red tienes el comando:
 
@@ -501,7 +506,7 @@ Los comandos que ahora resumo se pueden ejecutar también como subcomandos del c
 CREACION DE IMAGENES DOCKER
 ---------------------------
 
-![Docker_Image](https://miro.medium.com/max/1400/1*p8k1b2DZTQEW_yf0hYniXw.png)
+![Dockerfile](recursos/Docker_Image.png)
 
 Existe una manera "cutre" pero rápida de crear una imagen, a partir de un contenedor en ejecución. Si sobre dicho contenedor hemos realizado cambios que queremos guardar en una nueva imagen, ejecutamos:
 
@@ -805,6 +810,39 @@ La versión 2, más rápida y que viene integrada en Docker, es la que debes uti
     $ sudo apt update
     $ sudo apt install docker-compose
 
+Un fichero `docker-compose.yml` acostumbra a tener una sección `services` para definir los contenedores que se levantarán, con diferentes subsecciones que equivaldrían a los argumentos de `docker run`, y unas secciones `volumes`y `networks` con los volúmenes y las redes que se crearan:
+
+    services:
+    
+      nombre_servicio_1:
+        image: nombre_imagen
+        container_name: nombre_contenedor 
+        restart: always
+        depends_on:
+          - otro_servicio_del_fichero
+          - ...
+        ports:
+          - "puerto_anfitrión:puerto_contenedor"
+          - ...
+        environment:
+          - VAR1=valor1
+          - ...
+        volumes:
+          - nombre_volumen_o_carpeta_anfitrión:ruta_carpeta_contenedor
+          - ...
+        networks:
+          - nombre_red
+          - ...
+    
+      nombre_servicio_2: 
+        ...
+    
+    volumes:
+      nombre_volumen:
+    
+    networks:
+      nombre_red:
+
 Ejemplos de docker-compose.yml:
 
  1. He aquí un ejemplo para un blog Wordpress con dos contenedores, uno con el servidor BBDD y otro con el servidor web:
@@ -973,7 +1011,7 @@ Los nodos "máster" contienen: el servidor de la API que procesa la peticiones, 
 
 Los nodos "worker" contienen: el agente "kubelet" que maneja y monitoriza los contenedores del nodo y se comunica con el clúster, los "runtimes" (*containerd*, *CRI-O* u otros) que ejecutan contenedores, y el servicio "kube-proxy" que maneja la red y balancea tráfico.
 
-![Kubernetes](https://upload.wikimedia.org/wikipedia/commons/b/be/Kubernetes.png)
+![Kubernetes](recursos/Kubernetes.png)
 
 Conceptos:
 
