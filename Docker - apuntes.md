@@ -79,7 +79,7 @@ Las tecnologías de virtualización de contenedores se dividen en:
 
 ![LXC_vs_Docker](recursos/LXC_vs_Docker.png)
 
-Aunque este resumen va a estar dedicado a Docker, es interesante que hagas pruebas con la distribución [Proxmox](https://www.proxmox.com/en/proxmox-ve) que está orientada a gestionar contenedores LXC y máquinas virtuales KVM.
+Aunque este resumen va a estar dedicado a Docker, es interesante que hagas pruebas con la distribución [Proxmox](https://www.proxmox.com/en/products/proxmox-virtual-environment/overview) que está orientada a gestionar contenedores LXC y máquinas virtuales KVM.
 
 
 ---
@@ -118,9 +118,9 @@ Definiciones:
 
    Cuando se lanza la ejecución de un contenedor Docker, dicho contenedor ejecuta un comando ("punto de entrada"). Una vez dicho comando finaliza, se para el contenedor. Este comportamiento puede liar a los usuarios primerizos, ya que algunos contenedores ejecutaran un comando que finaliza rápido y se pararán, mientras que otros ejecutarán un "demonio", como por ejemplo un servidor web, que no finaliza y por lo tanto no para la ejecución del contenedor.
 
-   Docker asigna las IPs a los contenedores dinámicamente. En general no se suele trabajar con los contenedores a través de sus IPs, sino que si tenemos un servicio ejecutándose en un contenedor [mapearemos puertos del contenedor a puertos del anfitrión](https://docs.docker.com/config/containers/container-networking/#published-ports) y Docker ya se encargara de redireccionar el tráfico de red. Pero sobre el mapeo de puertos, recuerda que los sistemas operativos no permiten a dos aplicaciones utilizar el mismo puerto a la vez, ni permiten usar puertos por debajo del 1024 a usuarios no privilegiados.
+   Docker asigna las IPs a los contenedores dinámicamente. En general no se suele trabajar con los contenedores a través de sus IPs, sino que si tenemos un servicio ejecutándose en un contenedor [mapearemos puertos del contenedor a puertos del anfitrión](https://docs.docker.com/engine/network/#published-ports) y Docker ya se encargara de redireccionar el tráfico de red. Pero sobre el mapeo de puertos, recuerda que los sistemas operativos no permiten a dos aplicaciones utilizar el mismo puerto a la vez, ni permiten usar puertos por debajo del 1024 a usuarios no privilegiados.
 
-   Para compartir datos entre contenedores, o entre el anfitrión y los contenedores, podemos [mapear directorios del anfitrión al contenedor](https://docs.docker.com/storage/).
+   Para compartir datos entre contenedores, o entre el anfitrión y los contenedores, podemos [mapear directorios del anfitrión al contenedor](https://docs.docker.com/engine/storage/).
 
    En este ejemplo, tres contenedores que provienen de dos imágenes enlazan los puertos que quieren exponer con puertos del anfitrión. Por otro lado, dichos contenedores también enlazan algunos de sus directorios a directorios del anfitrión.
 
@@ -168,6 +168,10 @@ Para poder lanzar comandos de Docker sin ser superusuario, necesitas añadir tu 
     $ sudo usermod -aG docker $USER
     $ newgrp docker
 
+En una instalación estándard de Docker en Linux, los diferentes elementos (imágenes, contenedores, redes, volúmenes, etc.) se guardarán internamente en la carpeta /var/lib/docker/ , como puedes comprobar si ejecutas:
+
+    $ sudo ls -l /var/lib/docker/
+
 Para una instalación "rootless" de Docker, consulta <https://docs.docker.com/engine/security/rootless/>.
 
 
@@ -177,13 +181,13 @@ Para una instalación "rootless" de Docker, consulta <https://docs.docker.com/en
 COMANDOS DE DOCKER SOBRE CONTENEDORES
 -------------------------------------
 
-Los comandos que ahora resumo se pueden ejecutar también como subcomandos del comando [`docker container`](https://docs.docker.com/engine/reference/commandline/container/). Por ejemplo, listar contenedores con `docker ps` es equivalente a `docker container ls`.
+Los comandos que ahora resumo se pueden ejecutar también como subcomandos del comando [`docker container`](https://docs.docker.com/reference/cli/docker/container/). Por ejemplo, listar contenedores con `docker ps` es equivalente a `docker container ls`.
 
 Antes de comenzar con comandos, veamos por qué estados puede pasar un contenedor:
 
 ![Estados](recursos/Estados.webp)
 
- * [Crear un nuevo contenedor y ejecutarlo](https://docs.docker.com/engine/reference/commandline/run/):
+ * [Crear un nuevo contenedor y ejecutarlo](https://docs.docker.com/reference/cli/docker/container/run/):
 
        docker run [opciones] imagen [comando]
 
@@ -203,11 +207,11 @@ Antes de comenzar con comandos, veamos por qué estados puede pasar un contenedo
 
    Si el contenedor tiene un servicio escuchando por un puerto, la manera más fácil de acceder con un cliente es asociar dicho puerto a un puerto del anfitrión (argumento `-p`). Recuerda que el mapeo de puertos puede fallar si: (a) el puerto del anfitrión ya estaba utilizado por un programa; o (b) es un puerto por debajo de 1024 y tú no tienes permisos de administrador.
 
- * [Listar](https://docs.docker.com/engine/reference/commandline/ps/) contenedores:
+ * [Listar](https://docs.docker.com/reference/cli/docker/container/ls/) contenedores:
 
        docker ps -a
 
- * [Parar](https://docs.docker.com/engine/reference/commandline/stop/) e [iniciar](https://docs.docker.com/engine/reference/commandline/start/) contenedores:
+ * [Parar](https://docs.docker.com/reference/cli/docker/container/stop/) e [iniciar](https://docs.docker.com/reference/cli/docker/container/start/) contenedores:
 
        docker stop/start/restart identificador/nombre
 
@@ -217,7 +221,7 @@ Antes de comenzar con comandos, veamos por qué estados puede pasar un contenedo
        docker start mi_Ubuntu
        docker restart mi_curso
 
- * [Inspeccionar](https://docs.docker.com/engine/reference/commandline/inspect/) contenedores:
+ * [Inspeccionar](https://docs.docker.com/reference/cli/docker/inspect/) contenedores:
 
        docker inspect identificador/nombre
 
@@ -225,7 +229,7 @@ Antes de comenzar con comandos, veamos por qué estados puede pasar un contenedo
 
        docker inspect mi_Ubuntu
 
- * [Ejecutar comandos](https://docs.docker.com/engine/reference/commandline/exec/) en contenedores:
+ * [Ejecutar comandos](https://docs.docker.com/reference/cli/docker/container/exec/) en contenedores:
 
        docker exec [opciones] identificador/nombre comando [argumentos]
 
@@ -235,7 +239,7 @@ Antes de comenzar con comandos, veamos por qué estados puede pasar un contenedo
        docker exec -it mi_curso ls -l /tmp
        docker exec -it -e VAR1=1 mi_curso bash
 
- * [Copiar ficheros](https://docs.docker.com/engine/reference/commandline/cp/) entre el anfitrión y el contenedor:
+ * [Copiar ficheros](https://docs.docker.com/reference/cli/docker/container/cp/) entre el anfitrión y el contenedor:
 
        docker cp [identificador/nombre:]ruta [identificador/nombre:]ruta
 
@@ -244,19 +248,19 @@ Antes de comenzar con comandos, veamos por qué estados puede pasar un contenedo
        docker cp mi_curso:/tmp/prueba ./
        docker cp ./miFichero mi_curso:/tmp
 
- * [Enlazar la E/S](https://docs.docker.com/engine/reference/commandline/attach/) entre el terminal del anfitrión y el contenedor:
+ * [Enlazar la E/S](https://docs.docker.com/reference/cli/docker/container/attach/) entre el terminal del anfitrión y el contenedor:
 
        docker run -d --name=muchotexto busybox sh -c "while true; do $(echo date); sleep 1; done"
        docker attach muchotexto
        CTRL-P CTRL-Q   para volver al amfitrión
 
- * [Obtener logs](https://docs.docker.com/engine/reference/commandline/logs/) , que és como `docker attach` pero con formato "log":
+ * [Obtener logs](https://docs.docker.com/reference/cli/docker/container/logs/) , que és como `docker attach` pero con formato "log":
 
        docker logs --follow --until=2s muchotexto
 
    Todo lo que el programa que se ejecuta en el contenedor escribe a `stdout` y `stderr` se guarda en dichos logs, por lo que dicho log puede crecer enormemente a lo largo de la vida del contenedor.
 
- * [Cambiar nombre](https://docs.docker.com/engine/reference/commandline/rename/) de un contenedor:
+ * [Cambiar nombre](https://docs.docker.com/reference/cli/docker/container/rename/) de un contenedor:
 
        docker rename nombre_contenedor nuevo_nombre_contenedor
 
@@ -318,7 +322,7 @@ Si al cabo de un tiempo necesitamos saber qué cambios se han producido en el co
 
 Además, los contenedores se pueden ejecutar en modo de sólo lectura con el atributo `--read-only`, lo que asegura que ningún dato en el contenedor es modificado.
 
-Para compartir datos entre contenedores o entre el anfitrión y los contenedores, podemos [mapear directorios del anfitrión al contenedor](https://docs.docker.com/storage/bind-mounts/) o utilizar [volúmenes](https://docs.docker.com/storage/volumes/).
+Para compartir datos entre contenedores o entre el anfitrión y los contenedores, podemos [mapear directorios del anfitrión al contenedor](https://docs.docker.com/engine/storage/bind-mounts/) o utilizar [volúmenes](https://docs.docker.com/engine/storage/volumes/).
 
 ![Persistencia](recursos/Persistencia.png)
 
@@ -326,7 +330,7 @@ Los directorios se pueden enlazar en modo de lectura-escritura, pero también en
 
 Enlazar a un volumen de Docker es similar a enlazar a un directorio del anfitrión, con la diferencia de que en el volumen Docker no nos tenemos que preocupar dónde está almacenado en el anfitrión.
 
-Por último, en caso que por seguridad queramos que todo el sistema de ficheros del contenedor sea de sólo lectura, pero necesite escribir alguna cosa para funcionar, podemos [montar en memoria](https://docs.docker.com/storage/tmpfs/) dicho directorio donde deba escribir.
+Por último, en caso que por seguridad queramos que todo el sistema de ficheros del contenedor sea de sólo lectura, pero necesite escribir alguna cosa para funcionar, podemos [montar en memoria](https://docs.docker.com/engine/storage/tmpfs/) dicho directorio donde deba escribir.
 
  * Para crear un volumen tienes el comando:
 
@@ -379,7 +383,7 @@ Ejemplos:
 COMANDOS DE DOCKER SOBRE LA RED
 -------------------------------
 
-Los contenedores pueden estar asociados a una red propia. Los contenedores sobre los que no se ha especificado un parámetro `--network` quedan asociados a [la red por defecto](https://docs.docker.com/network/bridge/). Esto puede suponer un riesgo, ya que contenedores que pertenecen a proyectos distintos y no guardan relación se podrán comunicar entre ellos. Al especificar [una red propia](https://docs.docker.com/network/network-tutorial-standalone/#use-user-defined-bridge-networks), sólo los contenedores que pertenezcan a dicha red se verán entre ellos. Los contenedores que comparten una red, además, exponen todos sus puertos a los otros contenedores. Sólo los puertos que se [mapean](https://docs.docker.com/config/containers/container-networking/#published-ports) quedan expuestos al exterior.
+Los contenedores pueden estar asociados a una red propia. Los contenedores sobre los que no se ha especificado un parámetro `--network` quedan asociados a [la red por defecto](https://docs.docker.com/engine/network/drivers/bridge/). Esto puede suponer un riesgo, ya que contenedores que pertenecen a proyectos distintos y no guardan relación se podrán comunicar entre ellos. Al especificar [una red propia](https://docs.docker.com/network/network-tutorial-standalone/#use-user-defined-bridge-networks), sólo los contenedores que pertenezcan a dicha red se verán entre ellos. Los contenedores que comparten una red, además, exponen todos sus puertos a los otros contenedores. Sólo los puertos que se [mapean](https://docs.docker.com/engine/network/port-publishing/) quedan expuestos al exterior.
 
 Los contenedores en una red propia no necesitan conocer sus IPs ya que se ven a través de su nombre, porque que Docker los incorpora a un servicio de DNS propio, y reenvía al DNS del anfitrión lo que no pertenezca a la rd propia.
 
@@ -451,14 +455,14 @@ Ejemplo:
 COMANDOS DE DOCKER SOBRE IMAGENES
 ---------------------------------
 
-Los comandos que ahora resumo se pueden ejecutar también como subcomandos del comando [`docker image`](https://docs.docker.com/engine/reference/commandline/image/). Por ejemplo, listar imágenes con `docker images` es equivalente a `docker image ls`.
+Los comandos que ahora resumo se pueden ejecutar también como subcomandos del comando [`docker image`](https://docs.docker.com/reference/cli/docker/image/). Por ejemplo, listar imágenes con `docker images` es equivalente a `docker image ls`.
 
- * [Buscar imágenes](https://docs.docker.com/engine/reference/commandline/search/) en el [registro](https://hub.docker.com/search?image_filter=official&type=image):
+ * [Buscar imágenes](https://docs.docker.com/reference/cli/docker/search/) en el [registro](https://hub.docker.com/search?image_filter=official&type=image):
 
        docker search python | less
        docker search quay.io/nordstrom/hello-world
 
- * [Descargar imágenes](https://docs.docker.com/engine/reference/commandline/pull/) del registro:
+ * [Descargar imágenes](https://docs.docker.com/reference/cli/docker/image/pull/) del registro:
 
        docker pull [host_registro:puerto/][cuenta/]imagen[:versión]
 
@@ -467,11 +471,11 @@ Los comandos que ahora resumo se pueden ejecutar también como subcomandos del c
        docker pull python:2.7
        docker pull quay.io/nordstrom/hello-world:2.0
 
- * [Listar imágenes](https://docs.docker.com/engine/reference/commandline/images/) en el sistema:
+ * [Listar imágenes](https://docs.docker.com/reference/cli/docker/image/ls/) en el sistema:
 
        docker images [nombre[:versión]]
 
- * ¿[Cómo se creó la imagen](https://docs.docker.com/engine/reference/commandline/history/)? Información del Dockerfile:
+ * ¿[Cómo se creó la imagen](https://docs.docker.com/reference/cli/docker/image/history/)? Información del Dockerfile:
 
        docker history [nombre[:versión]]
 
@@ -479,16 +483,16 @@ Los comandos que ahora resumo se pueden ejecutar también como subcomandos del c
 
        docker scout cves [nombre[:versión]]
 
- * [Borrar imágenes](https://docs.docker.com/engine/reference/commandline/rmi/) del sistema:
+ * [Borrar imágenes](https://docs.docker.com/reference/cli/docker/image/rm/) del sistema:
 
        docker rmi $(docker images -f "dangling=true" -q)
        docker image prune -f -a
 
- * [Asignar nuevas etiquetas adicionales](https://docs.docker.com/engine/reference/commandline/tag/) a una imagen:
+ * [Asignar nuevas etiquetas adicionales](https://docs.docker.com/reference/cli/docker/image/tag/) a una imagen:
 
        docker tag cuenta/imagen[:etiqueta1] cuenta/imagen[:etiqueta2]
 
- * [Copia de seguridad](https://docs.docker.com/engine/reference/commandline/save/) y [restauración](https://docs.docker.com/engine/reference/commandline/load/) de imágenes:
+ * [Copia de seguridad](https://docs.docker.com/reference/cli/docker/image/save/) y [restauración](https://docs.docker.com/reference/cli/docker/image/load/) de imágenes:
 
    Una opción sencilla es guardar el Dockerfile, y si necesitamos de nuevo la imagen la creamos en otro equipo.
 
@@ -516,11 +520,11 @@ Los cambios que se habían hecho sobre el sistema de ficheros del contenedor, se
 
     docker diff idcontenedor
 
-Pero lo normal para crear una imagen es planificar el proceso y escribir una plantilla ("Dockerfile") con la información necesaria para la creación de dicha imagen. Una vez tenemos la descripción guardada en la plantilla, para [construir una imagen](https://docs.docker.com/engine/reference/commandline/build/) ejecutamos:
+Pero lo normal para crear una imagen es planificar el proceso y escribir una plantilla ("Dockerfile") con la información necesaria para la creación de dicha imagen. Una vez tenemos la descripción guardada en la plantilla, para [construir una imagen](https://docs.docker.com/reference/cli/docker/image/build/) ejecutamos:
 
     docker build -t repositorio/nombre:etiqueta Dockerfile .
 
-[Dockerfile](https://docs.docker.com/engine/reference/builder/) es el fichero de texto que contiene instrucciones que automatizan los pasos para construir la imagen. Un consejo: el fichero Dockerfile debería estar en una carpeta propia junto con el resto de documentos necesarios para generar la imagen, ya que [el proceso de construcción explorará todas las subcarpetas](https://www.baeldung.com/ops/docker-reduce-build-context). El Dockerfile contiene
+[Dockerfile](https://docs.docker.com/reference/dockerfile) es el fichero de texto que contiene instrucciones que automatizan los pasos para construir la imagen. Un consejo: el fichero Dockerfile debería estar en una carpeta propia junto con el resto de documentos necesarios para generar la imagen, ya que [el proceso de construcción explorará todas las subcarpetas](https://www.baeldung.com/ops/docker-reduce-build-context). El Dockerfile contiene
 
  * Comentarios:
 
@@ -718,7 +722,7 @@ De una manera o de otra, si tu cuenta de usuario de Docker Hub es "pepito" y uno
 
     $ sudo docker run pepito/mi_app:latest
 
-Para [subir](https://docs.docker.com/engine/reference/commandline/push/) la imagen des de la línea de comandos de Docker debes haber [iniciado sesión](https://docs.docker.com/engine/reference/commandline/login/) con el comando `login`:
+Para [subir](https://docs.docker.com/reference/cli/docker/image/push/) la imagen des de la línea de comandos de Docker debes haber [iniciado sesión](https://docs.docker.com/reference/cli/docker/login/) con el comando `login`:
 
     $ sudo docker login -u <usuario>
     $ sudo docker commit <idcontenedor> <usuario>/mi_app:latest
@@ -801,7 +805,7 @@ DOCKER COMPOSE
 
 En el ejercicio anterior, que involucraba varios contenedores, habrás comprobado que el proceso de ejecutar o "levantar" a mano cada uno de ellos es tedioso.
 
-Docker proporciona la utilidad Docker Compose, que aunque no se puede considerar un orquestador en sí mismo, permite definir y poner en marcha automáticamente varios contenedores relacionados entre ellos, a partir de un [fichero](https://docs.docker.com/compose/compose-file/) de [configuración](https://compose-spec.io/) `docker-compose.yml` escrito en formato [YAML](https://es.wikipedia.org/wiki/YAML).
+Docker proporciona la utilidad Docker Compose, que aunque no se puede considerar un orquestador en sí mismo, permite definir y poner en marcha automáticamente varios contenedores relacionados entre ellos, a partir de un [fichero](https://docs.docker.com/reference/compose-file/) de [configuración](https://compose-spec.io/) `docker-compose.yml` escrito en formato [YAML](https://es.wikipedia.org/wiki/YAML).
 
 El comando `docker-compose` en la versión 1, y `docker compose` en la versión 2, permite ejecutar operaciones en varios contenedores a la vez, como construir las imágenes, escalar el número de contenedores, reiniciar contenedores parados, etc.
 
@@ -1040,7 +1044,7 @@ Conceptos:
 
 Algunos apuntes interesantes:
 
- * Un [cómic de Kubernetes](https://cloud.google.com/kubernetes-engine/kubernetes-comic)
+ * Un [cómic de Kubernetes](https://docs.cloud.google.com/kubernetes-engine/kubernetes-comic)
 
  * Un [tutorial de Kubernetes](https://kubernetes.io/docs/tutorials/kubernetes-basics/)
 
