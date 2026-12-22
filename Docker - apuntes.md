@@ -128,7 +128,7 @@ Definiciones:
 
  * Los *registros Docker* almacenan imágenes Docker. Docker Hub es un registro público que todo el mundo puede usar, y Docker está configurado por defecto para buscar las imágenes en Docker Hub cuando no las encuentra en el equipo. Pero tu puedes tener un registro privado propio. Cuando utilizas los comandos `docker pull` o `docker run`, las imágenes requeridas se traen des del registro que tengas configurado, y cuando utilizas el comando `docker push`, la imagen especificada se sube al registro que tengas configurado.
 
- * El *Docker Desktop* es una aplicación fácil de instalar que te permite construir y compartir aplicaciones y microservicios en contenedores. Docker Desktop incluye el servidor Docker, el cliente Docker, Docker Compose, Docker Content Trust, Kubernetes, y Credential Helper.
+ * El *Docker Desktop* es una aplicación fácil de instalar que te permite construir y compartir aplicaciones y microservicios en contenedores. Docker Desktop incluye el servidor Docker, el cliente Docker, Docker Compose, Kubernetes, etc.
 
 Docker se puede integrar con diferentes herramientas de infraestructura, como Amazon Web Services, Ansible, Cfengine, Chef, Google Cloud Platform, DigitalOcean, IBM Bluemix, Jelastic, Jenkins, Microsoft Azure, OpenStack Nova, OpenSVC, Puppet, Salt, y Vagrant.
 
@@ -168,7 +168,7 @@ Para poder lanzar comandos de Docker sin ser superusuario, necesitas añadir tu 
     $ sudo usermod -aG docker $USER
     $ newgrp docker
 
-En una instalación estándard de Docker en Linux, los diferentes elementos (imágenes, contenedores, redes, volúmenes, etc.) se guardarán internamente en la carpeta /var/lib/docker/ , como puedes comprobar si ejecutas:
+En una instalación estándar de Docker en Linux, los diferentes elementos (imágenes, contenedores, redes, volúmenes, etc.) se guardarán internamente en la carpeta /var/lib/docker/ , como puedes comprobar si ejecutas:
 
     $ sudo ls -l /var/lib/docker/
 
@@ -548,19 +548,20 @@ Pero lo normal para crear una imagen es planificar el proceso y escribir una pla
        COPY fuente destino
        ADD fuente destino
 
- * Las instrucciones ENTRYPOINT y CMD: especifican el comando por defecto a ejecutar al crear el contenedor. ENTRYPOINT es el comando a ejecutar y CMD son los argumentos. Sin embargo, si ENTRYPOINT es una shell, entonces CMD será el comando a ejecutar en dicha shell, lo que puede causar confusión. Si no se especifica, ENTRYPOINT vale "`/bin/sh -c`"
+ * Las instrucciones ENTRYPOINT y CMD: especifican el comando por defecto a ejecutar al crear el contenedor ("punto de entrada"). La concatenación de ENTRYPOINT + CMD forman dicho comando. Si no se especifica, ENTRYPOINT vale "`/bin/sh -c`". Ejemplos:
+
+       ENTRYPOINT ["ejecutable", "arg1", "arg2", ...]
 
        ENTRYPOINT ["ejecutable"]
        CMD ["arg1", "arg2", ...]
 
-       ENTRYPOINT ["ejecutable", "arg1", "arg2", ...]
-       CMD ["comando", "arg1", "arg2", ...]
+       CMD ["ejecutable", "arg1", "arg2", ...]
 
-   Voy a intentar aclarar un poco la diferencia entre ENTRYPOINT y CMD, porque genera confusión. Ambos son el comando y los argumentos a ejecutar al crear el contenedor. Sin embargo al crear un contenedor, se le pueden especificar nuevos comandos y argumentos a ejecutar:
+   Voy a intentar aclarar un poco la diferencia entre ENTRYPOINT y CMD, porque genera confusión. Ambos son el comando y los argumentos a ejecutar al crear el contenedor. Sin embargo al ejecutar un contenedor, se le pueden especificar nuevos comandos y argumentos a ejecutar, escribiéndolos tras el nombre de la imagen:
 
        $ sudo docker run imagen [comando con argumentos]
 
-   Dicho comando que especificamos con `docker run` substituirá a los especificados con CMD, y se añadirá a los especificados con ENTRYPOINT. Es decir, que cuando se crea un contenedor se ejecuta ENTRYPOINT+CMD o ENTRYPOINT+comando. Veámoslo con tres ejemplos.
+   Dicho comando que especificamos con `docker run` substituirá a los especificados con CMD, y se añadirá a los especificados con ENTRYPOINT. Es decir, que cuando se crea un contenedor se ejecuta o bien ENTRYPOINT+CMD o bien ENTRYPOINT+comando. Veámoslo con tres ejemplos.
 
    En el siguiente Dockerfile, no importa el comando a ejecutar que especifiquemos en `doker run`, ya que siempre se ejecutará un `ping localhost`:
 
@@ -593,6 +594,8 @@ Pero lo normal para crear una imagen es planificar el proceso y escribir una pla
        EXPOSE puerto/protocolo
 
  * etc: instrucciones USER , WORKDIR , ARG , VOLUME , LABEL , HEALTHCHECK , ...
+
+Algunas de las instrucciones (EXPOSE, ENV, ENTRYPOINT, ...) se heredan cuando partimos de una imagen (FROM) que ya los había definido, y no hace falta especificarlos de nuevo si ya son correctos los de la imagen base.
 
 Para aprender a construir imágenes, te recomiendo revisar tu fichero Dockerfile en <https://www.fromlatest.io/#/>
 
@@ -656,11 +659,11 @@ Ejemplos de Dockerfile:
         FROM debian
         LABEL maintainer="tu_direccion@de_correo"
         RUN apt update && apt install -y apache2 && apt clean && rm -rf /var/lib/apt/lists/*
+        COPY index.html /var/www/html/
         ENV APACHE_RUN_USER=www-data
         ENV APACHE_RUN_GROUP=www-data
         ENV APACHE_LOG_DIR=/var/log/apache2
         EXPOSE 80
-        COPY index.html /var/www/html/
         ENTRYPOINT ["/usr/sbin/apache2ctl", "-D", "FOREGROUND"]
 
     y ejecuta:
@@ -682,9 +685,10 @@ Ejemplos de Dockerfile:
         FROM <tu_usuario_Docker>/miweb:1.0
         LABEL maintainer="tu_direccion@de_correo"
         RUN apt update && apt install -y php && apt clean && rm -rf /var/lib/apt/lists/*
-        EXPOSE 80
         COPY index.php /var/www/html/
+        EXPOSE 80
         ENTRYPOINT ["/usr/sbin/apache2ctl", "-D", "FOREGROUND"]
+        # EXPOSE y ENTRYPOINT se heredan y no hace falta definirlos
 
     y ejecuta
 
@@ -743,7 +747,7 @@ En primer lugar, aquí hay webs con bastantes ejercicios que te recomiendo mirar
 
  * <https://dockerlabs.collabnix.com/>
 
-En segundo lugar, un consejo: cuando un contenedor no funcione y finalice tan pronto como lanzas su ejecución, puedes consultar lo que ha pasado con el comando `docker logs <contenedor>`. Y si debes realizar comprobaciones dentro de un contenedor que se está ejecutando, puedes abrir un terminal en el contenedor con el comando `docker exec -it <contenedor> sh`.
+En segundo lugar, un consejo: cuando un contenedor no funcione y finalice tan pronto como lanzas su ejecución, puedes consultar lo que ha pasado con el comando `docker logs <contenedor>`. Y si debes realizar comprobaciones dentro de un contenedor que se está ejecutando, puedes abrir un terminal en el contenedor con el comando `docker exec -it <contenedor> sh`
 
 En tercer lugar, te propongo un ejercicio. Vas a crear un grupo de contenedores que sirva una aplicación web. Para ello:
 
@@ -790,7 +794,7 @@ Docker pone en marcha aplicaciones en contenedores en los sistemas operativos m�
 
 Sin embargo, las aplicaciones en contenedores pueden ser complejas, requiriendo a veces docenas de contenedores independientes. Es en este punto donde los entornos de contenedores como Docker se benefician del uso de otras herramientas que automatizan y facilitan la gestión de todos los contenedores en funcionamiento.
 
-¿Cómo escalar? ¿Cómo evitar conflictos de puertos? ¿Cómo actualizar los contenedores? ¿Qué pasa si un contenedor tiene problemas? ¿Qué pasa si un anfitrión tiene problemas?
+¿Cómo escalar la aplicación? ¿Cómo evitar conflictos de puertos? ¿Cómo actualizar los contenedores? ¿Qué pasa si un contenedor tiene problemas? ¿Qué pasa si un anfitrión tiene problemas?
 
 Las herramientas que realizan orquestación de contenedores dirigen el comportamiento de los contenedores pudiendo automatizar el despliegue, la gestión y el escalado de las aplicaciones basadas en contenedores. Estas herramientas son necesarias en entornos en los que tenemos que manejar un sistema con muchos contenedores, que dan distintos servicios (base de datos, servidor web, métricas, la propia aplicación, ...) y desplegados sobre distintos ordenadores. Estos contenedores atienden una demanda determinada que tiene que ser satisfecha por unos recursos los cuales se tienen que escalar, actualizar, etc. sin repercutir en el usuario de la aplicación. Por tanto hay que controlar y dirigir la creación de contenedores, verificar su correcta ejecución, gestionar los errores, etc.
 
@@ -1009,7 +1013,7 @@ KUBERNETES
 
 Kubernetes es un orquestador de contenedores que automatiza el despliegue, recuperación, actualización, escalado y balanceo de aplicaciones, basándose en carga de la CPU, de la memoria u otras métricas a medida. Tenemos otros orquestadores, como Nomad, Openshift, Docker Swarm, etc. pero Kubernetes es el más extendido. Kubernetes nos abstrae de la infraestructura subyacente y facilita la migración de aplicaciones entre nubes.
 
-Los equipos de Kubernetes ("clúster") se dividen entre los nodos de trabajo ("workers") que ejecutan contenedores ("pods"), y los nodos del plano de control ("masters") que controlan los nodos de trabajo. Los componentes de kubernetes se comunican mediante una API REST.
+Los equipos de Kubernetes ("clúster") se dividen entre los nodos de trabajo ("workers") que ejecutan contenedores ("pods"), y los nodos del plano de control ("masters") que controlan los nodos de trabajo. Los componentes de Kubernetes se comunican mediante una [API REST](https://es.wikipedia.org/wiki/Transferencia_de_Estado_Representacional).
 
 Los nodos "máster" contienen: el servidor de la API que procesa la peticiones, la base de datos *etcd* para almacenar el estado deseado del clúster, el planificador que recibe nuevas tareas y las distribuye a nodos "workers", y los controladores que monitorizan los despliegues.
 
